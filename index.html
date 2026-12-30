@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Cintos IRATA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%231a2332%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2256%22%20height%3D%2256%22%20rx%3D%2210%22%20fill%3D%22%233b82f6%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EUTC%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>Controle de Cintos IRATA</h1>
+        <p>Acesso restrito à equipe</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-user">Usuário</label>
+          <input type="text" id="login-user" placeholder="Digite seu usuário" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Senha</label>
+          <input type="password" id="login-pass" placeholder="Digite sua senha" required autocomplete="current-password" />
+        </div>
+        <p id="login-error" class="error-msg" hidden>Usuário ou senha incorretos</p>
+        <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+      </form>
+      <div class="login-footer">
+        <p>Usuários padrão (altere após o primeiro acesso):</p>
+        <p><strong>admin</strong> / admin123 &nbsp;|&nbsp; <strong>operador</strong> / operador123</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app" class="app" hidden>
+    <header class="header">
+      <div class="header-left">
+        <h1>Controle de Cintos IRATA</h1>
+        <span class="badge-user" id="user-badge"></span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="painel">Painel</button>
+        <button class="nav-btn" data-tab="controle">Controle</button>
+        <button class="nav-btn" data-tab="cautela">Nova Cautela</button>
+        <button class="nav-btn" data-tab="usuarios" id="btn-usuarios" hidden>Usuários</button>
+      </nav>
+      <button id="btn-logout" class="btn btn-outline btn-sm">Sair</button>
+    </header>
+
+    <main class="main">
+      <!-- PAINEL -->
+      <section id="tab-painel" class="tab active">
+        <h2 class="section-title">Painel de Disponibilidade</h2>
+        <p class="section-sub">Acompanhamento de retirada, uso e retorno – escala de 14 dias</p>
+
+        <div class="cards">
+          <div class="card card-green">
+            <span class="card-label">Disponíveis</span>
+            <span class="card-value" id="count-disponivel">0</span>
+          </div>
+          <div class="card card-blue">
+            <span class="card-label">Em Uso</span>
+            <span class="card-value" id="count-emuso">0</span>
+          </div>
+          <div class="card card-yellow">
+            <span class="card-label">Atenção (&lt; 3 dias)</span>
+            <span class="card-value" id="count-atencao">0</span>
+          </div>
+          <div class="card card-red">
+            <span class="card-label">Atrasados</span>
+            <span class="card-value" id="count-atrasado">0</span>
+          </div>
+          <div class="card card-gray">
+            <span class="card-label">Total Cadastrado</span>
+            <span class="card-value" id="count-total">0</span>
+          </div>
+          <div class="card card-purple">
+            <span class="card-label">Retornos nos próximos 3 dias</span>
+            <span class="card-value" id="count-retorno">0</span>
+          </div>
+        </div>
+
+        <h3 class="subtitle">Últimas cautelas</h3>
+        <div class="table-wrap">
+          <table id="table-recent">
+            <thead>
+              <tr>
+                <th>Kit / Cinto</th>
+                <th>Colaborador</th>
+                <th>Matrícula</th>
+                <th>Retirada</th>
+                <th>Previsto</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CONTROLE -->
+      <section id="tab-controle" class="tab">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Controle de Cintos</h2>
+            <p class="section-sub">Preencha uma linha por cinto. Ao retornar, informe a data de desembarque real.</p>
+          </div>
+          <div class="filters">
+            <select id="filter-status">
+              <option value="">Todos os status</option>
+              <option value="DISPONÍVEL">Disponível</option>
+              <option value="EM USO">Em Uso</option>
+              <option value="ATENÇÃO">Atenção</option>
+              <option value="ATRASADO">Atrasado</option>
+            </select>
+            <input type="text" id="filter-search" placeholder="Buscar kit, nome ou matrícula..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="table-controle">
+            <thead>
+              <tr>
+                <th>Kit / Cinto</th>
+                <th>Colaborador</th>
+                <th>Matrícula</th>
+                <th>Embarque</th>
+                <th>Retirada</th>
+                <th>Previsto</th>
+                <th>Desembarque real</th>
+                <th>Dias rest.</th>
+                <th>Status</th>
+                <th>Frente / Equipe</th>
+                <th>Observações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- NOVA CAUTELA -->
+      <section id="tab-cautela" class="tab">
+        <h2 class="section-title">Nova Cautela</h2>
+        <p class="section-sub">Preencha os dados da retirada do cinto. O desembarque previsto será calculado automaticamente (14 dias).</p>
+
+        <form id="form-cautela" class="form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cautela-kit">Kit / Cinto *</label>
+              <input type="text" id="cautela-kit" placeholder="Ex: CINTO-001" required />
+            </div>
+            <div class="form-group">
+              <label for="cautela-nome">Nome do colaborador *</label>
+              <input type="text" id="cautela-nome" placeholder="Nome completo" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cautela-matricula">Matrícula *</label>
+              <input type="text" id="cautela-matricula" placeholder="Nº de matrícula" required />
+            </div>
+            <div class="form-group">
+              <label for="cautela-frente">Frente / Equipe</label>
+              <input type="text" id="cautela-frente" placeholder="Ex: Equipe A – Torre 3" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cautela-embarque">Data de embarque *</label>
+              <input type="date" id="cautela-embarque" required />
+            </div>
+            <div class="form-group">
+              <label for="cautela-retirada">Data de retirada do cinto *</label>
+              <input type="date" id="cautela-retirada" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cautela-obs">Observações</label>
+            <textarea id="cautela-obs" rows="3" placeholder="Informações adicionais..."></textarea>
+          </div>
+          <p id="cautela-msg" class="msg" hidden></p>
+          <button type="submit" class="btn btn-primary">Registrar Cautela</button>
+        </form>
+      </section>
+
+      <!-- USUÁRIOS (só admin) -->
+      <section id="tab-usuarios" class="tab">
+        <h2 class="section-title">Gerenciar Usuários</h2>
+        <p class="section-sub">Crie e gerencie os usuários que podem acessar o sistema.</p>
+
+        <form id="form-usuario" class="form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="user-login">Usuário *</label>
+              <input type="text" id="user-login" placeholder="login" required />
+            </div>
+            <div class="form-group">
+              <label for="user-nome">Nome *</label>
+              <input type="text" id="user-nome" placeholder="Nome completo" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="user-senha">Senha *</label>
+              <input type="password" id="user-senha" placeholder="Senha" required />
+            </div>
+            <div class="form-group">
+              <label for="user-role">Perfil *</label>
+              <select id="user-role" required>
+                <option value="operador">Operador</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Adicionar Usuário</button>
+        </form>
+
+        <div class="table-wrap" style="margin-top: 1.5rem;">
+          <table id="table-usuarios">
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Nome</th>
+                <th>Perfil</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DESEMBARQUE -->
+  <div id="modal-desembarque" class="modal" hidden>
+    <div class="modal-content">
+      <h3>Registrar Desembarque</h3>
+      <p id="modal-info"></p>
+      <div class="form-group">
+        <label for="modal-data">Data de desembarque real</label>
+        <input type="date" id="modal-data" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
